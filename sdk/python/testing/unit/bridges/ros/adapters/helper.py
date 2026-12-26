@@ -370,7 +370,7 @@ def assert_battery_state(battery_state: BatteryState, ros_msg):
     assert battery_state.temperature == ros_msg["temperature"]
     assert battery_state.current == ros_msg["current"]
 
-    if battery_state.charge:
+    if battery_state.charge is not None:
         assert battery_state.charge == ros_msg["charge"]
     else:
         assert math.isnan(ros_msg["charge"])

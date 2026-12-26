@@ -1002,6 +1002,22 @@ class TestBatteryStateAdapter:
 
         assert_battery_state(battery_state, asdict(ros_msg))
 
+    @pytest.mark.parametrize(
+        "field",
+        ["temperature", "current", "charge", "capacity", "design_capacity"],
+    )
+    @pytest.mark.parametrize("value, expected", [(0.0, 0.0), (None, math.nan)])
+    def test_to_ros_keeps_zero_and_marks_missing_as_nan(
+        self, battery_state: BatteryState, field: str, value, expected: float
+    ):
+        setattr(battery_state, field, value)
+
+        ros_msg = BatteryStateAdapter.to_ros(
+            battery_state, get_typestore(Stores.LATEST)
+        )
+
+        assert getattr(ros_msg, field) == pytest.approx(expected, nan_ok=True)
+
     def test_to_ros_invalid_rosmsg_type(self, battery_state: BatteryState):
 
         with pytest.raises(

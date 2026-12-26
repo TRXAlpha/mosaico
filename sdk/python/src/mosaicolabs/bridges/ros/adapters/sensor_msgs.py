@@ -1801,11 +1801,31 @@ class BatteryStateAdapter(ROSAdapterBase[BatteryState]):
         battery_state_data, ms_header = cls.unpack_mosaico_msg(mosaico_data)
 
         # (If unmeasured NaN)
-        battery_temperature = battery_state_data.temperature or math.nan
-        battery_current = battery_state_data.current or math.nan
-        battery_charge = battery_state_data.charge or math.nan
-        battery_capacity = battery_state_data.capacity or math.nan
-        battery_design_capacity = battery_state_data.design_capacity or math.nan
+        battery_temperature = (
+            battery_state_data.temperature
+            if battery_state_data.temperature is not None
+            else math.nan
+        )
+        battery_current = (
+            battery_state_data.current
+            if battery_state_data.current is not None
+            else math.nan
+        )
+        battery_charge = (
+            battery_state_data.charge
+            if battery_state_data.charge is not None
+            else math.nan
+        )
+        battery_capacity = (
+            battery_state_data.capacity
+            if battery_state_data.capacity is not None
+            else math.nan
+        )
+        battery_design_capacity = (
+            battery_state_data.design_capacity
+            if battery_state_data.design_capacity is not None
+            else math.nan
+        )
         battery_cell_voltage = battery_state_data.cell_voltage or []
         battery_cell_temperature = battery_state_data.cell_temperature or []
 
