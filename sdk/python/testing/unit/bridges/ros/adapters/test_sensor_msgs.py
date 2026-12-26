@@ -1335,6 +1335,21 @@ class TestOverrideAdapter:
 
         self.assert_pcl(adapter, pcl, ros_msg)
 
+    @pytest.mark.parametrize("pcl, adapter", PCL_ADAPTER_PAIR)
+    def test_to_ros_pointcloud2_with_header(
+        self, pcl, adapter: PointCloudAdapterBase, ms_header
+    ):
+        pcl = pcl.model_copy(update={"header": ms_header})
+
+        ros_msg = adapter.to_ros(pcl, get_typestore(Stores.LATEST))
+
+        assert ros_msg.header.frame_id == ms_header.frame_id
+        assert ros_msg.header.stamp.sec == ms_header.timestamp.seconds
+        assert ros_msg.header.stamp.nanosec == ms_header.timestamp.nanoseconds
+        assert [f.name for f in ros_msg.fields] == list(
+            pcl.model_dump(exclude_none=True, exclude={"header"})
+        )
+
     @pytest.mark.parametrize("typestore", ROS_TYPESTORE_TO_TEST)
     @pytest.mark.parametrize("pcl, adapter", PCL_ADAPTER_PAIR)
     def test_to_ros_default_type(
