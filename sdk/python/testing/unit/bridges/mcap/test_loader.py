@@ -1,4 +1,5 @@
 import pytest
+from mcap.writer import Writer
 
 from mosaicolabs.bridges.mcap import MCAPLoader
 
@@ -68,6 +69,27 @@ def test_msg_count(mcap_file):
     assert mcap_loader.msg_count(GPS_CHANNEL_NAME) == len(range(N_STEPS))
     assert mcap_loader.msg_count(MAGNETOMETER_CHANNEL_NAME) == len(range(N_STEPS))
     assert mcap_loader.msg_count("not_existing_channel") == 0
+
+
+def test_msg_count_of_channel_without_messages(tmp_path):
+    path = tmp_path / "empty_channel.mcap"
+    with open(path, "wb") as stream:
+        writer = Writer(stream)
+        writer.start()
+        schema_id = writer.register_schema(
+            "Value",
+            "jsonschema",
+            b'{"type": "object", "properties": {"value": {"type": "number"}}}',
+        )
+        channel_id = writer.register_channel("/value", "json", schema_id)
+        writer.register_channel("/silent", "json", schema_id)
+        writer.add_message(channel_id, 1, b'{"value": 1.0}', 1)
+        writer.finish()
+
+    mcap_loader = MCAPLoader(path)
+
+    assert mcap_loader.msg_count("/silent") == 0
+    assert mcap_loader.msg_count() == 1
 
 
 @pytest.mark.parametrize(

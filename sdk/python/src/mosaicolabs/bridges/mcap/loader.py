@@ -530,7 +530,7 @@ class MCAPLoader(AdaptedLoader[MCAPAdapterBase]):
             )
             return 0
 
-        return mcap_statistics.channel_message_counts[channel.id]
+        return mcap_statistics.channel_message_counts.get(channel.id, 0)
 
     @property
     def duration(self) -> int:
